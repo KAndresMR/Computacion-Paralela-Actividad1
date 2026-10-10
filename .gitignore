@@ -1,0 +1,11 @@
+# Ignorar archivos compilados de Java
+*.class
+
+# Ignorar el dataset ampliado de 128MB (GitHub no permite archivos > 100MB)
+# El usuario deberá generarlo localmente.
+quijoteA.txt
+
+# Directorios de IDEs (opcional)
+.idea/
+.vscode/
+*.iml
