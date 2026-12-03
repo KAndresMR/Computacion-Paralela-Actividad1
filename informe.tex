@@ -1,0 +1,188 @@
+\documentclass[12pt]{article}
+\usepackage[spanish]{babel}
+\usepackage{natbib}
+\usepackage{url}
+\usepackage[utf8x]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{{images/}}
+\usepackage{parskip}
+\usepackage{fancyhdr}
+
+
+\usepackage{vmargin}
+\setmarginsrb{3 cm}{2.5 cm}{2.5 cm}{2.5 cm} {1 cm}{1.5 cm}{1 cm}{1.5 cm}
+%\setmarginsrb{leftmargin}{topmargin}{rightmargin}{bottommargin}{headheight}{headsep}{footheight}{footskip}
+
+
+\title{Procesamiento secuencial y paralelo de textos con Java Threads}		% Title
+\author{Kevin Andres Morocho Remache }	% Author
+\date{\today}							% Date
+
+\makeatletter
+\let\thetitle\@title
+\let\theauthor\@author
+\let\thedate\@date
+\makeatother
+
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\thetitle}
+\cfoot{\thepage}
+
+
+\begin{document}
+
+\renewcommand{\listtablename}{Lista de Tablas}
+\renewcommand{\tablename}{Tabla}
+\renewcommand{\listfigurename}{Lista de Figuras}
+\renewcommand{\figurename}{Figura }
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%  INICIO PORTADA  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{titlepage}
+	\centering
+    \includegraphics[width=0.5\linewidth]{logo.png}\\[1.0 cm]
+    \textsc{\LARGE Universidad Politecnica Salesiana}\\[2.0 cm]
+	\textsc{\Large CP}\\[0.5 cm]
+	\textsc{\large Computacion Paralela}\\[0.5 cm]
+	\rule{\linewidth}{0.2 mm} \\[0.4 cm]
+	{ \huge \bfseries \thetitle}\\
+	\rule{\linewidth}{0.2 mm} \\[1.5 cm]
+	
+ \begin{flushleft} \large
+    \emph{Autores:}\\
+	\theauthor 
+ \end{flushleft}
+ 
+  \begin{flushleft} \large
+    \emph{Ingenieros:}\\
+	Ing. Gabriel Leon\\
+  \end{flushleft}
+  
+  \vfill
+
+  {\large \thedate}
+
+\end{titlepage}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%    FIN  PORTADA  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%  INICIO INDICE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\tableofcontents  %GENERA TABLA DE CONTENIDOS (Remover %)
+%\pagebreak		%PARA HACER UN SALTO DE PAGINA (Remover %)
+
+\listoftables  %GENERA LISTA DE TABLAS (Remover %)
+%\pagebreak		%PARA HACER UN SALTO DE PAGINA (Remover %)
+
+\listoffigures  %GENERA LISTA DE FIGURAS (Remover %)
+
+\pagebreak
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%    FIN  INDICE  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%    INICIO   TEXTO   %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Descripción de la Solución Implementada}
+La solución desarrollada consiste en un programa en lenguaje Java diseñado para leer un archivo de texto masivo (la obra completa de \textit{Don Quijote de la Mancha}) y realizar un análisis de su contenido. El objetivo principal es contar el número total de palabras, las apariciones de la palabra específica ``sancho'' y las palabras que contengan la secuencia de caracteres ``cion''.
+
+Para evaluar el impacto del procesamiento concurrente, la solución se implementó bajo dos paradigmas:
+\begin{itemize}
+    \item \textbf{Implementación Secuencial:} El procesamiento se realiza utilizando un único hilo de ejecución, procesando el arreglo de palabras mediante un bucle unificado que evalúa ambas condiciones de búsqueda en una sola pasada.
+    \item \textbf{Implementación Paralela:} El arreglo de palabras se divide en $N$ bloques equitativos. Se instancian múltiples hilos (\textit{Threads}), donde cada uno procesa su bloque respectivo de forma simultánea. Posteriormente, el hilo principal (\textit{main}) espera la finalización de las tareas usando el método \texttt{join()} y consolida los resultados para evitar condiciones de carrera.
+\end{itemize}
+
+El código mide el tiempo de CPU exclusivo de los algoritmos de búsqueda (utilizando \texttt{System.nanoTime()}), excluyendo deliberadamente las operaciones de lectura de disco (I/O) y de impresión en consola, garantizando así una comparativa altamente rigurosa.
+
+\section{Características del Equipo Utilizado}
+Las pruebas de rendimiento fueron ejecutadas localmente en un equipo con las siguientes especificaciones técnicas:
+\begin{itemize}
+    \item \textbf{Dispositivo:} Apple Mac (Modelo 2020).
+    \item \textbf{Arquitectura del Procesador:} Apple Silicon M1 (ARM) de 8 núcleos (4 núcleos de rendimiento y 4 núcleos de eficiencia).
+    \item \textbf{Memoria RAM:} 8 GB de memoria unificada.
+    \item \textbf{Entorno de Ejecución:} Java Virtual Machine (JVM).
+\end{itemize}
+
+\section{Tabla Comparativa de Tiempos de Ejecución}
+A continuación, se presentan los resultados obtenidos tras ejecutar cada prueba 5 veces continuas (mitigando el impacto inicial de optimización del compilador JIT) y calcular su respectivo promedio. La evaluación se realizó tanto con el texto original ($\sim$1.3 MB) como con una versión ampliada generada iterativamente ($\sim$128 MB).
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|c|r|c|}
+\hline
+\textbf{Conjunto de Datos} & \textbf{Hilos} & \textbf{Tiempo Promedio} & \textbf{Aceleración (Speedup)} \\ \hline
+Original (1.3 MB) & 1 (Secuencial) & 3.85 ms & 1.00x \\ \hline
+Original (1.3 MB) & 1 Hilo (Paralelo) & 5.05 ms & 0.76x \\ \hline
+Original (1.3 MB) & 2 Hilos & 1.71 ms & 2.25x \\ \hline
+Original (1.3 MB) & 4 Hilos & 1.33 ms & 2.89x \\ \hline
+Ampliado (128 MB) & 1 (Secuencial) & 224.17 ms & 1.00x \\ \hline
+Ampliado (128 MB) & 1 Hilo (Paralelo) & 360.09 ms & 0.62x \\ \hline
+Ampliado (128 MB) & 2 Hilos & 244.23 ms & 0.92x \\ \hline
+Ampliado (128 MB) & 4 Hilos & 202.23 ms & 1.11x \\ \hline
+\end{tabular}
+\caption{Comparativa de tiempos de ejecución y aceleración teórica calculada bajo la fórmula de la Ley de Amdahl ($S = T_s/T_p$).}
+\label{tab:tiempos}
+\end{table}
+
+\section{Análisis de los Resultados}
+A partir de la Tabla \ref{tab:tiempos}, se desprenden los siguientes fenómenos arquitectónicos y de software en relación con la computación paralela:
+
+\begin{itemize}
+    \item \textbf{Sobrecarga (Overhead) del Paralelismo:} En ambos conjuntos de datos, ejecutar la estructura paralela forzada a 1 hilo resulta notablemente más lenta que la versión estrictamente secuencial. Esto corrobora de manera empírica que la instanciación de objetos \texttt{Thread}, su calendarización en el Sistema Operativo y la destrucción de los mismos induce una sobrecarga latente en el procesador que un bucle secuencial puro no posee.
+    \item \textbf{Escalabilidad en Datos Pequeños:} Para el documento original, el paralelismo escala de manera sobresaliente. Utilizar 2 hilos otorga una aceleración excepcional de 2.25x, y al utilizar 4 hilos el tiempo de ejecución desciende a apenas 1.33 ms (aceleración de 2.89x). Al ser un conjunto de datos manejable para la memoria caché del procesador M1, los núcleos de la CPU trabajan a su máxima capacidad sin sufrir bloqueos.
+    \item \textbf{El Cuello de Botella de la Memoria (Archivo Ampliado):} El hallazgo de ingeniería más revelador ocurre al evaluar el documento de 128 MB. A pesar de tener 4 hilos a disposición, los tiempos paralelos (244 ms y 202 ms) apenas logran empatar o superar por un margen ínfimo al tiempo base secuencial (224 ms). Esto es consecuencia directa del mecanismo de partición de datos: la copia masiva de referencias en la memoria RAM hacia las variables locales de los hilos ahoga el ancho de banda de la memoria unificada e invoca inevitablemente al Recolector de Basura (Garbage Collector). Se demuestra así que si la reserva de memoria es excesiva, las ganancias matemáticas del paralelismo se pierden.
+\end{itemize}
+
+\section{Respuestas a las Preguntas Planteadas}
+
+\textbf{1. ¿Qué diferencias se observan entre los tiempos de ejecución secuencial y paralela?} \\
+Para el archivo original, el tiempo secuencial fue de 3.85 ms. Al pasar a la versión paralela con 2 o 4 hilos, el tiempo se redujo a 1.71 ms y 1.33 ms, demostrando una clara superioridad del paralelismo. Sin embargo, al ejecutar el código paralelo con un solo hilo, el tiempo fue mayor (5.05 ms) debido a la sobrecarga administrativa (creación de hilos y copias de arreglos) que el código puramente secuencial no requiere hacer.
+
+\textbf{2. ¿Cómo influye el número de hilos en el rendimiento?} \\
+Para cargas de trabajo livianas y bien particionadas (como el archivo original), aumentar el número de hilos mejora el rendimiento de manera casi lineal. Con 2 hilos el tiempo bajó casi a la mitad (aceleración de 2.25x). Sin embargo, la mejora no es infinita; a medida que se suman más hilos, el porcentaje de mejora decae, ya que el esfuerzo que hace la CPU para coordinar hilos comienza a restar velocidad, respondiendo así a los límites establecidos por la Ley de Amdahl.
+
+\textbf{3. ¿Qué sucede al incrementar el tamaño del documento?} \\
+Al procesar el archivo gigante de 128 MB, el rendimiento paralelo colapsó y apenas logró igualar a la versión secuencial. Esto ocurrió debido a que el algoritmo paralelo distribuye el trabajo haciendo copias masivas del arreglo de palabras (\texttt{Arrays.copyOfRange}). Obligar al sistema a duplicar arreglos con decenas de millones de índices saturó la memoria RAM, provocando un severo ``cuello de botella de memoria'' que anuló por completo la ventaja matemática de tener 4 núcleos de CPU trabajando en paralelo.
+
+\textbf{4. ¿El procesamiento paralelo siempre es más rápido? Justifique su respuesta.} \\
+No, el procesamiento paralelo \textbf{no} siempre es más rápido. Esto se justifica teóricamente y se evidenció en la práctica por dos grandes motivos:
+\begin{enumerate}
+    \item \textbf{El Overhead:} La creación y sincronización de hilos toma tiempo. Si la tarea es demasiado sencilla, el procesador gastará más tiempo administrando los hilos que resolviendo el problema.
+    \item \textbf{Cuellos de botella externos a la CPU:} Si los hilos generados compiten por recursos limitados como el disco duro, la red o (como ocurrió en esta práctica) el ancho de banda de la memoria RAM, los procesadores se verán forzados a esperar inactivos (\textit{idle}), rindiendo igual o peor que un sistema de un solo hilo.
+\end{enumerate}
+
+\section{Repositorio del Proyecto}
+El código fuente completo de ambas implementaciones (Secuencial y Paralela), junto con las instrucciones de compilación (README) y el historial de cambios, se encuentra desplegado y de acceso público en GitHub en el siguiente enlace:\\
+\url{https://github.com/KAndresMR/Computacion-Paralela-Actividad1}
+
+\section{Conclusiones}
+El análisis experimental de las métricas demuestra de manera categórica que incrementar la cantidad de hilos de procesamiento no se traduce automáticamente en un mayor rendimiento de forma escalar. El desempeño real de cualquier sistema paralelo está fuertemente condicionado por restricciones subyacentes del hardware, en especial la gestión y el rendimiento de la memoria principal. 
+
+Como conclusión transversal de esta práctica, se establece que para grandes volúmenes de información, el paradigma paralelo únicamente resulta justificable cuando los hilos de ejecución logran operar directamente sobre el conjunto de datos compartidos, evitando incurrir en copias clonadas de alto costo que transfieren el cuello de botella desde la CPU hacia la memoria RAM.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%     FIN   TEXTO     %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%  INICIO REFERENCIAS %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newpage
+\bibliographystyle{plain}
+\bibliography{biblist}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%   FIN  REFERENCIAS  %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\end{document}
